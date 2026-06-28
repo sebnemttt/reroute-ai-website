@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ReRoute AI — IRROPS Karar Destek Sistemi</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+:root {
+  --bg: #0a0e14;
+  --bg-raised: #11161f;
+  --bg-card: #161c28;
+  --line: #232b3a;
+  --line-bright: #34405a;
+  --text-primary: #e8ecf3;
+  --text-secondary: #8b96ab;
+  --text-tertiary: #5a6478;
+  --thy-red: #c70a37;
+  --thy-red-bright: #e8123f;
+  --amber: #e8a23d;
+  --green: #2fb866;
+  --blue: #4a8fe8;
+  --display: 'Space Grotesk', sans-serif;
+  --sans: 'Inter', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: var(--sans);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+a { color: inherit; text-decoration: none; }
+
+.wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+@media (max-width: 700px) {
+  .wrap { padding: 0 20px; }
+}
+
+/* ---------- NAV ---------- */
+nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  background: rgba(10,14,20,0.85);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+
+.nav-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 16px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+
+.nav-brand-mark {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, var(--thy-red), var(--thy-red-bright));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 11px;
+  color: white;
+}
+
+.nav-links {
+  display: flex;
+  gap: 32px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.nav-links a:hover { color: var(--text-primary); }
+
+@media (max-width: 700px) {
+  .nav-links { display: none; }
+}
+
+/* ---------- LIVE STRIP (signature element) ---------- */
+.live-strip {
+  position: fixed;
+  top: 57px;
+  left: 0;
+  right: 0;
+  z-index: 99;
+  background: var(--bg-raised);
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+  height: 34px;
+  display: flex;
+  align-items: center;
+}
+
+.live-strip-track {
+  display: flex;
+  white-space: nowrap;
+  animation: scrollStrip 28s linear infinite;
+}
+
+@keyframes scrollStrip {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.live-strip-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 28px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--text-tertiary);
+  border-right: 1px solid var(--line);
+}
+
+.live-strip-item .flight-code { color: var(--text-secondary); font-weight: 700; }
+.live-strip-item.status-cancelled .status-text { color: var(--thy-red-bright); font-weight: 700; }
+.live-strip-item.status-delayed .status-text { color: var(--amber); font-weight: 700; }
+.live-strip-item.status-resolved .status-text { color: var(--green); font-weight: 700; }
+
+/* ---------- HERO ---------- */
+.hero {
+  padding: 200px 0 100px;
+  position: relative;
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--thy-red-bright);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 24px;
+  padding: 6px 14px;
+  border-radius: 100px;
+  background: rgba(199,10,55,0.1);
+  border: 1px solid rgba(199,10,55,0.25);
+}
+
+.hero-eyebrow-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--thy-red-bright);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(232,18,63,0.5); }
+  50% { opacity: 0.5; box-shadow: 0 0 0 5px rgba(232,18,63,0); }
+}
+
+.hero h1 {
+  font-family: var(--display);
+  font-size: clamp(40px, 6vw, 72px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+  max-width: 880px;
+  margin-bottom: 28px;
+}
+
+.hero h1 .accent { color: var(--thy-red-bright); }
+.hero h1 .strike { text-decoration: line-through; text-decoration-color: var(--text-tertiary); color: var(--text-tertiary); }
+
+.hero-sub {
+  font-size: 19px;
+  color: var(--text-secondary);
+  max-width: 620px;
+  margin-bottom: 40px;
+  line-height: 1.6;
+}
+
+.hero-cta-row {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 64px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 24px;
+  border-radius: 9px;
+  font-weight: 600;
+  font-size: 14.5px;
+  cursor: pointer;
+  transition: transform 0.15s, background 0.15s, border-color 0.15s;
+  border: 1px solid transparent;
+}
+
+.btn:hover { transform: translateY(-1px); }
+
+.btn-primary {
+  background: var(--thy-red);
+  color: white;
+}
+.btn-primary:hover { background: var(--thy-red-bright); }
+
+.btn-secondary {
+  background: transparent;
+  border-color: var(--line-bright);
+  color: var(--text-primary);
+}
+.btn-secondary:hover { border-color: var(--text-secondary); }
+
+/* ---------- HERO STAT ROW ---------- */
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+
+.hero-stat {
+  background: var(--bg-raised);
+  padding: 24px 28px;
+}
+
+.hero-stat-value {
+  font-family: var(--display);
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.hero-stat-value .unit { font-size: 16px; color: var(--text-tertiary); font-weight: 500; }
+.hero-stat-value.red { color: var(--thy-red-bright); }
+.hero-stat-value.green { color: var(--green); }
+
+.hero-stat-label {
+  font-size: 12.5px;
+  color: var(--text-tertiary);
+}
+
+@media (max-width: 700px) {
+  .hero-stats { grid-template-columns: 1fr; }
+  .hero { padding: 160px 0 60px; }
+}
+
+/* ---------- SECTION GENERIC ---------- */
+section { padding: 96px 0; border-top: 1px solid var(--line); }
+
+.section-eyebrow {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--thy-red-bright);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 16px;
+}
+
+.section-title {
+  font-family: var(--display);
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin-bottom: 18px;
+  max-width: 680px;
+}
+
+.section-desc {
+  font-size: 16.5px;
+  color: var(--text-secondary);
+  max-width: 600px;
+  line-height: 1.7;
+}
+
+/* ---------- PROBLEM SECTION ---------- */
+.problem-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  margin-top: 56px;
+  align-items: start;
+}
+
+.problem-list {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.problem-item {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.problem-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: rgba(199,10,55,0.1);
+  border: 1px solid rgba(199,10,55,0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--thy-red-bright);
+}
+
+.problem-item-text h4 {
+  font-size: 15.5px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.problem-item-text p {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.scenario-card {
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 28px;
+  position: relative;
+  overflow: hidden;
+}
+
+.scenario-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--thy-red), transparent);
+}
+
+.scenario-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 14px;
+}
+
+.scenario-card h4 {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 14px;
+  font-family: var(--display);
+}
+
+.scenario-card p {
+  font-size: 14.5px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  margin-bottom: 20px;
+}
+
+.scenario-flights {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.scenario-flight-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  background: var(--bg-raised);
+  border-radius: 8px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+
+.scenario-flight-tag {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  text-transform: uppercase;
+}
+
+.tag-cx { background: rgba(199,10,55,0.18); color: var(--thy-red-bright); }
+.tag-dl { background: rgba(232,162,61,0.18); color: var(--amber); }
+
+@media (max-width: 800px) {
+  .problem-grid { grid-template-columns: 1fr; }
+}
+
+/* ---------- SOLUTION SECTION ---------- */
+.solution-steps {
+  margin-top: 56px;
+  display: flex;
+  flex-direction: column;
+}
+
+.solution-step {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  gap: 28px;
+  padding: 32px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.solution-step:last-child { border-bottom: none; }
+
+.solution-step-num {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--text-tertiary);
+  padding-top: 4px;
+}
+
+.solution-step-content h4 {
+  font-size: 19px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  font-family: var(--display);
+}
+
+.solution-step-content p {
+  font-size: 15px;
+  color: var(--text-secondary);
+  max-width: 600px;
+  line-height: 1.7;
+}
+
+/* ---------- FORMULA SECTION ---------- */
+.formula-card {
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 40px;
+  margin-top: 56px;
+}
+
+.formula-display {
+  font-family: var(--mono);
+  font-size: 15px;
+  color: var(--text-secondary);
+  background: var(--bg-raised);
+  border-radius: 10px;
+  padding: 22px 24px;
+  margin-bottom: 28px;
+  line-height: 2;
+  overflow-x: auto;
+}
+
+.formula-display .weight { color: var(--thy-red-bright); font-weight: 700; }
+
+.formula-weights {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.formula-weight-item {
+  text-align: center;
+}
+
+.formula-weight-bar {
+  height: 6px;
+  background: var(--line);
+  border-radius: 3px;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+
+.formula-weight-fill {
+  height: 100%;
+  border-radius: 3px;
+}
+
+.formula-weight-pct {
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.formula-weight-label {
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+
+@media (max-width: 700px) {
+  .formula-weights { grid-template-columns: repeat(2, 1fr); gap: 24px; }
+  .formula-card { padding: 24px; }
+}
+
+/* ---------- STACK SECTION ---------- */
+.stack-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: 56px;
+}
+
+.stack-card {
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 28px;
+}
+
+.stack-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.stack-card h4 {
+  font-size: 16px;
+  font-weight: 700;
+  font-family: var(--display);
+}
+
+.stack-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--green);
+  text-transform: uppercase;
+}
+
+.stack-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+}
+
+.stack-card p {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  margin-bottom: 16px;
+}
+
+.stack-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--blue);
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  width: 100%;
+}
+
+@media (max-width: 700px) {
+  .stack-grid { grid-template-columns: 1fr; }
+}
+
+/* ---------- TEAM SECTION ---------- */
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-top: 56px;
+}
+
+.team-card {
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 26px;
+}
+
+.team-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--thy-red), var(--blue));
+  margin-bottom: 16px;
+}
+
+.team-card h4 {
+  font-size: 15.5px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.team-card .role {
+  font-size: 12.5px;
+  color: var(--thy-red-bright);
+  font-family: var(--mono);
+  margin-bottom: 12px;
+}
+
+.team-card p {
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+@media (max-width: 800px) {
+  .team-grid { grid-template-columns: 1fr; }
+}
+
+/* ---------- CTA SECTION ---------- */
+.cta-section {
+  text-align: center;
+  padding: 100px 0;
+}
+
+.cta-section h2 {
+  font-family: var(--display);
+  font-size: clamp(28px, 4.5vw, 44px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 20px;
+}
+
+.cta-section p {
+  font-size: 17px;
+  color: var(--text-secondary);
+  max-width: 540px;
+  margin: 0 auto 36px;
+}
+
+.cta-row {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* ---------- FOOTER ---------- */
+footer {
+  border-top: 1px solid var(--line);
+  padding: 40px 0;
+}
+
+.footer-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.footer-text {
+  font-size: 13px;
+  color: var(--text-tertiary);
+}
+
+.footer-links {
+  display: flex;
+  gap: 20px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+/* ---------- REVEAL ANIMATION ---------- */
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .live-strip-track { animation: none; }
+  .hero-eyebrow-dot { animation: none; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="nav-brand">
+      <div class="nav-brand-mark">RR</div>
+      ReRoute AI
+    </div>
+    <div class="nav-links">
+      <a href="#problem">Problem</a>
+      <a href="#cozum">Çözüm</a>
+      <a href="#sistem">Sistem</a>
+      <a href="#takim">Takım</a>
+    </div>
+  </div>
+</nav>
+
+<div class="live-strip">
+  <div class="live-strip-track" id="liveStripTrack"></div>
+</div>
+
+<main class="wrap">
+
+  <!-- HERO -->
+  <section class="hero" style="border-top:none; padding-top:200px;">
+    <div class="hero-eyebrow"><span class="hero-eyebrow-dot"></span> Turkish Airlines Terminal Girişim Hızlandırma Programı 2026</div>
+    <h1>Uçuş krizinde yolcu kararları <span class="strike">4.5 saat</span> değil, <span class="accent">2.3 saniye</span> sürmeli.</h1>
+    <p class="hero-sub">ReRoute AI, IRROPS (uçuş gecikme/iptal) anlarında yolcu dağıtımı ve transfer kararlarını veri destekli, kural bazlı bir motor ile saniyeler içinde öneriye dönüştüren bir karar destek sistemidir.</p>
+    <div class="hero-cta-row">
+      <a href="#cozum" class="btn btn-primary">Çözümü Gör →</a>
+      <a href="https://reroute-ai-api.vercel.app" class="btn btn-secondary" target="_blank">Canlı API'yi Dene</a>
+    </div>
+
+    <div class="hero-stats reveal">
+      <div class="hero-stat">
+        <div class="hero-stat-value red">864<span class="unit">yolcu</span></div>
+        <div class="hero-stat-label">5 uçuşluk tek bir IRROPS olayında etkilenen yolcu sayısı (örnek senaryo)</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-value green">~%99.9<span class="unit">daha hızlı</span></div>
+        <div class="hero-stat-label">Manuel sürece kıyasla karar üretme hızı</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-value">%35<span class="unit">tasarruf</span></div>
+        <div class="hero-stat-label">Tahmini otel/ikram/tazminat maliyeti optimizasyonu*</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROBLEM -->
+  <section id="problem">
+    <div class="section-eyebrow">Problem</div>
+    <h2 class="section-title">IRROPS anında karar tek bir yerde değil, dört yerde aynı anda veriliyor.</h2>
+    <p class="section-desc">Hava durumu, teknik arıza veya ekip planlama sorunları bir uçuşu etkilediğinde, operasyon kontrol, hub kontrol, passenger care ve çağrı merkezi ekipleri eş zamanlı, ama birbirinden kopuk şekilde karar vermeye çalışır.</p>
+
+    <div class="problem-grid">
+      <div class="problem-list reveal">
+        <div class="problem-item">
+          <div class="problem-icon">01</div>
+          <div class="problem-item-text">
+            <h4>Yavaş ve belirsiz bilgilendirme</h4>
+            <p>Yolcular alternatif uçuş, bekleme süresi ve hizmet hakları konusunda net ve hızlı bilgi alamıyor.</p>
+          </div>
+        </div>
+        <div class="problem-item">
+          <div class="problem-icon">02</div>
+          <div class="problem-item-text">
+            <h4>Tutarsız aktarma kararları</h4>
+            <p>Bağlantı süresi, sadakat statüsü ve bilet sınıfı gibi değişkenler insan gözüyle değerlendirildiğinde, benzer durumdaki yolcular farklı sonuçlar alabiliyor.</p>
+          </div>
+        </div>
+        <div class="problem-item">
+          <div class="problem-icon">03</div>
+          <div class="problem-item-text">
+            <h4>Manuel koordinasyon yükü</h4>
+            <p>Telefon trafiği ve ekipler arası koordinasyon, her yolcu için ayrı ayrı saatler sürebiliyor — operasyonel verimliliği düşürüyor.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="scenario-card reveal">
+        <div class="scenario-label">Örnek Senaryo</div>
+        <h4>İstanbul'da Şiddetli Fırtına</h4>
+        <p>İST hub'ında birbirine bağlı 5 uçuş aynı anda etkileniyor. Yüzlerce yolcunun bağlantısı risk altında — operasyon ekibi her birini tek tek değerlendirmek zorunda.</p>
+        <div class="scenario-flights">
+          <div class="scenario-flight-row">
+            <span>TK 1842 · IST→JFK</span>
+            <span class="scenario-flight-tag tag-cx">İptal</span>
+          </div>
+          <div class="scenario-flight-row">
+            <span>TK 1955 · IST→FRA</span>
+            <span class="scenario-flight-tag tag-dl">3s 40dk</span>
+          </div>
+          <div class="scenario-flight-row">
+            <span>TK 0019 · IST→LHR</span>
+            <span class="scenario-flight-tag tag-dl">2s 15dk</span>
+          </div>
+          <div class="scenario-flight-row">
+            <span>TK 0726 · IST→DXB</span>
+            <span class="scenario-flight-tag tag-cx">İptal</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SOLUTION -->
+  <section id="cozum">
+    <div class="section-eyebrow">Çözüm</div>
+    <h2 class="section-title">Dağınık veriyi tek ekranda birleştiren, öner-onayla mantığıyla çalışan bir motor.</h2>
+    <p class="section-desc">ReRoute AI, kararı operasyon ekibinin elinden almaz — aynı kararı dakikalar yerine saniyeler içinde, tutarlı bir mantıkla önerir.</p>
+
+    <div class="solution-steps reveal">
+      <div class="solution-step">
+        <div class="solution-step-num">01</div>
+        <div class="solution-step-content">
+          <h4>Otomatik Tetikleme</h4>
+          <p>Bir uçuş iptal veya gecikme durumuna girdiğinde, sistem etkilenen tüm yolcuları otomatik olarak tespit eder ve listeler.</p>
+        </div>
+      </div>
+      <div class="solution-step">
+        <div class="solution-step-num">02</div>
+        <div class="solution-step-content">
+          <h4>Risk ve Öncelik Skorlama</h4>
+          <p>Her yolcu için bağlantı kaçırma riski, sadakat statüsü, bilet sınıfı ve özel hizmet ihtiyacına göre ağırlıklı bir öncelik skoru hesaplanır.</p>
+        </div>
+      </div>
+      <div class="solution-step">
+        <div class="solution-step-num">03</div>
+        <div class="solution-step-content">
+          <h4>Alternatif Eşleştirme</h4>
+          <p>Mevcut kapasitedeki alternatif uçuşlarla kural bazlı otomatik eşleştirme önerisi sunulur.</p>
+        </div>
+      </div>
+      <div class="solution-step">
+        <div class="solution-step-num">04</div>
+        <div class="solution-step-content">
+          <h4>Maliyet-Bilinçli Aksiyon Önerisi</h4>
+          <p>Bekleme süresine göre otel, ikram, transfer veya ücret iadesi ihtiyacı otomatik hesaplanır.</p>
+        </div>
+      </div>
+      <div class="solution-step">
+        <div class="solution-step-num">05</div>
+        <div class="solution-step-content">
+          <h4>Öner – Onayla</h4>
+          <p>Nihai karar her zaman operasyon ekibinde kalır. Sistem hızlandırır, kararı yerine almaz.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="formula-card reveal">
+      <div class="section-eyebrow" style="margin-bottom:8px;">Skorlama Formülü</div>
+      <h4 style="font-family:var(--display); font-size:20px; margin-bottom:20px;">Basit, şeffaf, denetlenebilir bir ağırlıklı model</h4>
+      <div class="formula-display">
+        Öncelik Skoru = (Sadakat <span class="weight">×0.35</span>) + (Bağlantı Riski <span class="weight">×0.35</span>) + (Bilet Sınıfı <span class="weight">×0.20</span>) + (Özel İhtiyaç <span class="weight">×0.10</span>)
+      </div>
+      <div class="formula-weights">
+        <div class="formula-weight-item">
+          <div class="formula-weight-bar"><div class="formula-weight-fill" style="width:100%; background:var(--thy-red-bright)"></div></div>
+          <div class="formula-weight-pct">35%</div>
+          <div class="formula-weight-label">Sadakat Statüsü</div>
+        </div>
+        <div class="formula-weight-item">
+          <div class="formula-weight-bar"><div class="formula-weight-fill" style="width:100%; background:var(--amber)"></div></div>
+          <div class="formula-weight-pct">35%</div>
+          <div class="formula-weight-label">Bağlantı Riski</div>
+        </div>
+        <div class="formula-weight-item">
+          <div class="formula-weight-bar"><div class="formula-weight-fill" style="width:57%; background:var(--blue)"></div></div>
+          <div class="formula-weight-pct">20%</div>
+          <div class="formula-weight-label">Bilet Sınıfı</div>
+        </div>
+        <div class="formula-weight-item">
+          <div class="formula-weight-bar"><div class="formula-weight-fill" style="width:29%; background:var(--green)"></div></div>
+          <div class="formula-weight-pct">10%</div>
+          <div class="formula-weight-label">Özel İhtiyaç</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SYSTEM / STACK -->
+  <section id="sistem">
+    <div class="section-eyebrow">Sistem</div>
+    <h2 class="section-title">Sadece tasarım değil — gerçekten çalışan bir frontend ve backend.</h2>
+    <p class="section-desc">ReRoute AI iki parçadan oluşur: etkileşimli bir karar destek paneli ve onu besleyen, internetten erişilebilen gerçek bir API.</p>
+
+    <div class="stack-grid reveal">
+      <div class="stack-card">
+        <div class="stack-card-header">
+          <h4>İnteraktif Karar Destek Paneli</h4>
+          <div class="stack-status"><span class="stack-status-dot"></span> Canlı Demo</div>
+        </div>
+        <p>İstanbul fırtınası senaryosunu canlandıran, etkilenen 5 uçuş ve yolcu listesini gösteren, manuel süreç ile ReRoute AI hızını karşılaştıran etkileşimli bir kontrol paneli.</p>
+        <div class="stack-link">→ Demo dosyasını talep üzerine paylaşıyoruz</div>
+      </div>
+      <div class="stack-card">
+        <div class="stack-card-header">
+          <h4>Öncelik Skorlama API'si</h4>
+          <div class="stack-status"><span class="stack-status-dot"></span> API Çalışıyor</div>
+        </div>
+        <p>Node.js ile yazılmış, Vercel üzerinde barındırılan gerçek bir backend. Tek yolcu ve toplu yolcu skorlama olmak üzere iki endpoint sunar.</p>
+        <a href="https://reroute-ai-api.vercel.app" target="_blank" class="stack-link">→ reroute-ai-api.vercel.app</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEAM -->
+  <section id="takim">
+    <div class="section-eyebrow">Takım</div>
+    <h2 class="section-title">Hızlı hareket eden, baskı altında üretebilen 3 kişilik bir ekip.</h2>
+    <p class="section-desc">Birlikte hackathon ve yarışma projelerinde çalışarak fikirden çalışan ürüne kısa sürede geçme deneyimi kazandık.</p>
+
+    <div class="team-grid reveal">
+      <div class="team-card">
+        <div class="team-avatar"></div>
+        <h4>Ürün & Tasarım</h4>
+        <div class="role">PRODUCT / UX</div>
+        <p>Karmaşık operasyonel süreçleri sezgisel, kullanıcı dostu arayüzlere dönüştürme odaklı.</p>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar"></div>
+        <h4>Mühendislik</h4>
+        <div class="role">ENGINEERING</div>
+        <p>Skorlama motorunun ve canlı API'nin geliştirilmesinden sorumlu.</p>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar"></div>
+        <h4>Operasyonel İçgörü</h4>
+        <div class="role">DOMAIN INSIGHT</div>
+        <p>Havacılık sektöründeki bağlantılar aracılığıyla IRROPS sürecinin operasyonel yansımalarına dair gözlemler.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <h2>THY ile bu fikri birlikte test etmek istiyoruz.</h2>
+    <p>ReRoute AI, Terminal Girişim Hızlandırma Programı kapsamında IRROPS Yolcu Yönetimi odak alanına başvurmaktadır.</p>
+    <div class="cta-row">
+      <a href="https://reroute-ai-api.vercel.app" target="_blank" class="btn btn-primary">Canlı API'yi İncele</a>
+      <a href="mailto:terminal@thy.com" class="btn btn-secondary">İletişime Geç</a>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap footer-inner">
+    <div class="footer-text">* Maliyet ve süre rakamları, gerçekçi varsayımlarla kurulmuş bir model üzerinden hesaplanmıştır; gerçek operasyonel veriyle kalibre edilecektir.</div>
+  </div>
+</footer>
+
+<script>
+// Live strip — kuyrukta dönen örnek IRROPS olay akışı
+const stripItems = [
+  { flight: 'TK 1842', route: 'IST→JFK', status: 'İPTAL EDİLDİ', cls: 'status-cancelled' },
+  { flight: 'TK 1955', route: 'IST→FRA', status: '3S 40DK GECİKME', cls: 'status-delayed' },
+  { flight: 'TK 0019', route: 'IST→LHR', status: '2S 15DK GECİKME', cls: 'status-delayed' },
+  { flight: 'TK 0726', route: 'IST→DXB', status: 'İPTAL EDİLDİ', cls: 'status-cancelled' },
+  { flight: 'TK 1331', route: 'IST→CDG', status: '1S 50DK GECİKME', cls: 'status-delayed' },
+  { flight: 'TK 0009', route: 'IST→JFK', status: '187 YOLCU YENİDEN ATANDI', cls: 'status-resolved' },
+];
+
+const track = document.getElementById('liveStripTrack');
+const doubled = [...stripItems, ...stripItems]; // seamless loop için iki kopya
+track.innerHTML = doubled.map(item => `
+  <span class="live-strip-item ${item.cls}">
+    <span class="flight-code">${item.flight}</span> ${item.route} — <span class="status-text">${item.status}</span>
+  </span>
+`).join('');
+
+// Scroll reveal
+const revealEls = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) entry.target.classList.add('visible');
+  });
+}, { threshold: 0.15 });
+revealEls.forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
